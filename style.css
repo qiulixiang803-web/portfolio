@@ -107,3 +107,23 @@
 .workMore{background:transparent;color:var(--accent);border:0;padding-left:2px!important}
 @media(max-width:1000px){.workGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.workGrid{grid-template-columns:1fr}.workBody{padding:18px}.workActions{padding-top:16px}}
+/* Article pagination: three articles per page, no year grouping */
+.articlePagedList{border-top:1px solid var(--line)}
+.articlePagedList .articleRow{display:grid;grid-template-columns:90px minmax(0,1fr) 30px;gap:18px;align-items:start;width:100%;padding:24px 0;border:0;border-bottom:1px solid #292929;background:none;text-align:left}
+.articlePagedList .articleRow:hover .articleText h3{color:var(--accent)}
+.articlePagedList .articleRow:hover .articleArrow{color:var(--accent);transform:translate(2px,-2px)}
+.articlePagedList .articleText{display:block;min-width:0}
+.articlePagedList .articleCategory{display:block;margin-bottom:8px;color:#8a8a8a;font:10px var(--mono);letter-spacing:.12em}
+.articlePagedList .articleText h3{margin:0;font-size:clamp(19px,2vw,28px);line-height:1.35;letter-spacing:-.02em;transition:color .2s}
+.articlePagedList .articleText p{max-width:760px;margin:9px 0 0;color:#8e8e8e;font-size:14px;line-height:1.7}
+.articlePagedList .articleArrow{padding-top:3px;color:#777;font-size:20px;transition:color .2s,transform .2s}
+.articlePager{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:24px 0 0;color:#888;font:11px var(--mono);letter-spacing:.08em}
+.articlePager button{border:1px solid #414141;background:#111;color:#ddd;border-radius:4px;padding:8px 13px;font-size:12px;cursor:pointer}
+.articlePager button:hover:not(:disabled){border-color:#888;color:#fff}
+.articlePager button:disabled{opacity:.35;cursor:default}
+@media(max-width:680px){
+  .articlePagedList .articleRow{grid-template-columns:52px minmax(0,1fr) 22px;gap:10px;padding:18px 0}
+  .articlePagedList .articleText h3{font-size:18px}
+  .articlePagedList .articleText p{font-size:13px}
+  .articlePager{font-size:10px;padding-top:20px}
+}
