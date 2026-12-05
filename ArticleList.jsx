@@ -3,13 +3,13 @@ import React, { useState } from 'react'
 const PAGE_SIZE = 3
 
 function parts(date) {
-  const [, month, day] = String(date || '').split('-')
-  return { month: month || '', day: day || '' }
+  const [year, month, day] = String(date || '').split('-')
+  return { year: year || '', month: month || '', day: day || '' }
 }
 
 export default function ArticleList({ articles, onOpen }) {
   const [page, setPage] = useState(0)
-  const sorted = [...articles].sort((a, b) => String(a.date).localeCompare(String(b.date)))
+  const sorted = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)))
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages - 1)
   const visible = sorted.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE)
@@ -23,7 +23,7 @@ export default function ArticleList({ articles, onOpen }) {
       {visible.map((article, index) => {
         const d = parts(article.date)
         return <button type="button" className="articleRow" key={article.id} onClick={() => onOpen(article)}>
-          <span className="articleDate"><b>{d.month}.{d.day}</b><small>{String(safePage * PAGE_SIZE + index + 1).padStart(2, '0')}</small></span>
+          <span className="articleDate"><b>{d.year}</b><small>{d.month}.{d.day}</small></span>
           <span className="articleText">
             <small className="articleCategory">AI 深度观察</small>
             <h3>{article.title}</h3>
