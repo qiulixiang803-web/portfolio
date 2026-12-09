@@ -39,7 +39,7 @@
       "title": "体态镜 · AI 体态评估",
       "subtitle": "两张照片，看清体态问题，拿到训练与饮食建议。",
       "category": "AI 产品 / 健康工具",
-      "image": "./media/portfolio-titaijing.jpg",
+      "image": "./media/titaijing-posture-capture.png",
       "githubUrl": "https://github.com/qiulixiang803-web/titaijing-demo",
       "demoUrl": "https://qiulixiang803-web.github.io/titaijing-demo/",
       "body": "用户回答几个照片测不出的问题，拍正面和侧面两张全身照，就能看到高低肩、骨盆倾斜、头前伸、圆肩、膝对线等体态指标。\n\n报告由规则引擎根据指标和问卷生成，包含总体评价、训练重点和日常建议；一周饮食按档案计算；推荐按体态问题匹配运动方向。\n\n照片只在本机浏览器处理，不上传；没有账号体系，样例报告和用户数据分开。\n\n我的工作包括需求拆解、指标与阈值设计、报告规则、页面流程和可交互 Demo。",
