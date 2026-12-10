@@ -29,8 +29,8 @@
       "category": "AI 产品 / 职业教育",
       "image": "./media/portfolio-uav.jpg",
       "githubUrl": "https://github.com/qiulixiang803-web/uav-flight-ai-eval",
-      "demoUrl": "https://qiulixiang803-web.github.io/uav-flight-ai-eval/Demo/",
-      "demoLabel": "在线 Demo",
+      "demoUrl": "https://118.31.122.1/project-pages/01-uav.html",
+      "demoLabel": "在线看流程",
       "frame": "browser",
       "body": "面向线下无人机培训机构的学员和教员：学员在电脑模拟器上练习，教员站在旁边逐架次口头点评，不同教员的标准不一致，一名教员同时只能照看两台模拟器，练习过程也没有留下记录。\n\n我把考试评分表拆成每个科目可量化的打分项：悬停看平均水平偏差、高度波动、机头漂移和修正频率，8 字和两条投送航线看航点完成度、轨迹偏差、投放点偏差和接地速度。每个问题事件都带时间点，报告里能回放到具体哪一秒出的问题。\n\nAI 分工上，打分和问题检测用规则引擎，结果可解释，能和评分表逐项对应；大模型只负责把结构化结果写成教员口吻、可执行的建议。没有配置模型 Key 时，点评自动退回本地规则，Demo 仍能完整跑完。\n\nDemo 有 3 个场景（训练场、城市配送、山区林地）、3 种机型、4 个科目，网页打开即用，支持富斯 FS-SM600 手柄和键盘，报告可导出 CSV。我负责产品定位、科目与评分项定义、交互和提示词设计，以及 00–09 共 10 份产品文档。"
     },
@@ -41,10 +41,10 @@
       "category": "AI 产品 / 生活记录",
       "image": "./media/portfolio-kaka.jpg",
       "githubUrl": "https://github.com/qiulixiang803-web/kaka",
-      "demoUrl": "https://kaka-teal-kappa.vercel.app/",
+      "demoUrl": "https://118.31.122.1/project-pages/02-kaka.html",
       "body": "面向不想被热量数字评判的人，把每餐拍成贴纸，贴进自己的饮食手帐。\n\n用户拍一张照片，系统识别食物并生成贴纸，可以自由排版、导出分享卡，也可以和搭子聊两句、在小队里互相见证。\n\n产品重点是“只记录事实，不计算数值，不评判”，把记录从打卡压力变成一件愿意每天做的小事。\n\n我的工作包括产品定位、核心流程、页面结构、提示词和可交互原型；识别和对话都保留了无 Key 也能演示的本地兜底。",
       "frame": "phone",
-      "demoLabel": "手机端"
+      "demoLabel": "在线看流程"
     },
     {
       "id": "titaijing",
@@ -53,10 +53,10 @@
       "category": "AI 产品 / 健康工具",
       "image": "./media/titaijing-posture-capture.png",
       "githubUrl": "https://github.com/qiulixiang803-web/titaijing-demo",
-      "demoUrl": "https://qiulixiang803-web.github.io/titaijing-demo/",
+      "demoUrl": "https://118.31.122.1/project-pages/03-titaijing.html",
       "body": "用户回答几个照片测不出的问题，拍正面和侧面两张全身照，就能看到高低肩、骨盆倾斜、头前伸、圆肩、膝对线等体态指标。\n\n报告由规则引擎根据指标和问卷生成，包含总体评价、训练重点和日常建议；一周饮食按档案计算；推荐按体态问题匹配运动方向。\n\n照片只在本机浏览器处理，不上传；没有账号体系，样例报告和用户数据分开。\n\n我的工作包括需求拆解、指标与阈值设计、报告规则、页面流程和可交互 Demo。",
       "frame": "phone",
-      "demoLabel": "手机端"
+      "demoLabel": "在线看流程"
     },
     {
       "id": "litigation",
@@ -65,11 +65,10 @@
       "category": "AI 产品 / 法律科技",
       "image": "./media/portfolio-litigation.jpg",
       "githubUrl": "https://github.com/qiulixiang803-web/litigation-workbench",
-      "demoUrl": "https://qiulixiang803-web.github.io/litigation-workbench/",
+      "demoUrl": "https://118.31.122.1/project-pages/04-litigation.html",
       "body": "面向律所的诉讼工作台：案件和材料按律所统一归档，材料上传后先在本机脱敏，再进入证据库检索、时间线和证据链。\n\n对方临开庭补交证据时，系统先判断是否逾期，再生成三性质证意见、调整庭审策略；证据目录可以自动编号，也可以做不利点排查。\n\n产品覆盖案件管理、证据库、时间线、质证意见、快速应对和归档等流程，提供手机端和网页端两个入口。\n\n我的工作包括用户与场景调研、功能范围、主流程、页面原型和演示脚本。",
       "frame": "browser",
-      "demoLabel": "手机端",
-      "demoUrlWeb": "https://qiulixiang803-web.github.io/litigation-workbench/web.html"
+      "demoLabel": "在线看流程"
     }
   ],
   "articles": [
