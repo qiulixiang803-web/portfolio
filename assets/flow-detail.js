@@ -3,10 +3,6 @@
    不再单独放「在线看流程」按钮，点项目详情就能看完整内容。
    ───────────────────────────────────────────────────────────── */
 const FLOW_PAGES = {
-  shangxin: {
-    src: './flow-pages/06-shangxin.html',
-    title: '上新工坊 · 电商上新素材本地生成',
-  },
   cutflow: {
     src: './flow-pages/05-cutflow.html',
     title: '剪流 CUTFLOW · 本地视频剪辑工作流',
