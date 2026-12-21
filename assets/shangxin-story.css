@@ -139,9 +139,6 @@ main.module-page.sx-mode .archive-flow {
 
 /* ── Hero ─────────────────────────────────────────────────── */
 .sx-hero { position: relative; overflow: hidden; padding: 22px 0 clamp(64px, 7vw, 92px); }
-.sx-hero::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line);
-}
 .sx-topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: clamp(28px, 3.2vw, 44px);
   font: 11px/1.4 var(--mono); letter-spacing: 0.08em; color: var(--muted);
