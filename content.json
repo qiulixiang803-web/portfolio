@@ -84,10 +84,12 @@
       "title": "证目 · 律所诉讼证据与策略工作台",
       "subtitle": "把案件材料、证据链和庭审策略放进同一个工作台。",
       "category": "AI 产品 / 法律科技",
-      "image": "./media/portfolio-litigation.jpg",
+      "image": "./media/portfolio-litigation-2.jpg",
       "githubUrl": "https://github.com/qiulixiang803-web/litigation-workbench",
       "body": "面向律所的诉讼工作台：案件和材料按律所统一归档，材料上传后先在本机脱敏，再进入证据库检索、时间线和证据链。\n\n对方临开庭补交证据时，系统先判断是否逾期，再生成三性质证意见、调整庭审策略；证据目录可以自动编号，也可以做不利点排查。\n\n产品覆盖案件管理、证据库、时间线、质证意见、快速应对和归档等流程，提供手机端和网页端两个入口。\n\n我的工作包括用户与场景调研、功能范围、主流程、页面原型和演示脚本。",
-      "frame": "browser"
+      "frame": "browser",
+      "demoUrl": "https://qiulixiang803-web.github.io/litigation-workbench/",
+      "demoLabel": "在线体验"
     }
   ],
   "articles": [
