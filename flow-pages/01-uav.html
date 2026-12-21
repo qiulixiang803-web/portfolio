@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>无人机飞行培训 · AI 动作评估｜每个架次都有一份可回放的评分</title>
+<meta name="description" content="学员在模拟器上练，系统按考试评分表逐项打分，标出问题出在第几秒，再写一段教员口吻的点评。">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161513'/%3E%3Cpath d='M18 20h28M18 32h18M18 44h24' stroke='%23ff5a36' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f3efe6;--paper2:#ece6d9;--ink:#161513;--ink2:#3f3b34;--muted:#6a6459;--line:#d8d0c0;
+  --panel:#141517;--panel2:#1a1c1f;--pline:#2d3135;--text:#f2efe8;--dim:#a5a8a6;
+  --orange:#ff5a36;--orange2:#ff7a5c;--orange-deep:#e04a25;--orange-ink:#b83619;--mint:#7fe3c4;--yellow:#f2c14e;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+::selection{background:var(--orange);color:#1c0d08}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.rv{opacity:1;transform:none}
+.kicker{display:flex;align-items:center;gap:10px;font:10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--orange-ink)}
+.kicker::before{content:"";width:24px;height:1px;background:var(--orange-ink);flex:none}
+h2{font-family:var(--serif);font-size:clamp(30px,4.2vw,50px);line-height:1.14;font-weight:700;letter-spacing:-.015em}
+h2 em{font-style:normal;color:var(--orange-deep)}
+
+.site-head{position:sticky;top:0;z-index:60;background:rgba(243,239,230,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.site-head .wrap{display:flex;align-items:center;height:66px;gap:26px;position:relative}
+.brand{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.brand span{font:9px/1 var(--mono);letter-spacing:.16em;color:var(--muted);margin-left:8px;vertical-align:2px}
+.head-tag{font:10px/1 var(--mono);letter-spacing:.1em;color:var(--muted);padding-left:14px;border-left:1px solid var(--line)}
+.site-head nav{margin-left:auto;display:flex;gap:22px;font-size:13.5px;color:var(--ink2)}
+.site-head nav a{position:relative;padding:4px 0}
+.site-head nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--orange);transform:scaleX(0);transition:transform .2s}
+.site-head nav a:hover{color:var(--orange)}
+.site-head nav a:hover::after{transform:scaleX(1)}
+.menu-btn{display:none;margin-left:auto;border:1px solid var(--line);background:transparent;border-radius:8px;padding:7px 12px;font:12px/1 var(--mono);cursor:pointer}
+.site-head.open nav{display:flex}
+
+.hero{padding:78px 0 84px;border-bottom:1px solid var(--line);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+.hero h1{font-family:var(--serif);font-size:clamp(34px,3.7vw,52px);line-height:1.12;font-weight:700;letter-spacing:-.025em;margin:20px 0 22px}
+.hero h1 em{font-style:normal;color:var(--orange-deep)}
+.lede{font-size:16.5px;line-height:1.85;color:var(--ink2);max-width:560px}
+.hero-actions{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border-radius:7px;border:1px solid transparent;font-size:14px;font-weight:600;transition:transform .18s,background .18s,border-color .18s,color .18s;cursor:pointer}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--orange);color:#1c0d08}
+.btn.ghost{border-color:var(--line);background:rgba(255,255,255,.3);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn span{font-size:12px}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:38px}
+.hero-stats div{background:var(--paper);padding:14px 12px}
+.hero-stats b{display:block;font:700 23px/1 var(--serif);letter-spacing:-.02em}
+.hero-stats b span{font:10px/1 var(--mono);color:var(--muted);margin-left:3px;letter-spacing:0}
+.hero-stats div>span{display:block;font:10px/1.4 var(--mono);letter-spacing:.06em;color:var(--muted);margin-top:5px}
+.hero-note{font:9px/1.5 var(--mono);letter-spacing:.03em;color:var(--muted);margin-top:9px}
+
+.frame{border-radius:14px;overflow:hidden;border:1px solid #30353a;background:var(--panel);box-shadow:0 34px 70px -34px rgba(20,18,14,.6),0 2px 0 rgba(255,255,255,.5) inset}
+.frame .bar{display:flex;align-items:center;gap:6px;padding:10px 13px;border-bottom:1px solid var(--pline);font:9.5px/1 var(--mono);letter-spacing:.06em;color:#8a9094}
+.frame .bar i{width:7px;height:7px;border-radius:50%;background:#3c4247}
+.frame .bar i:nth-child(1){background:#ff5f57}.frame .bar i:nth-child(2){background:#febc2e}.frame .bar i:nth-child(3){background:#28c840}
+.frame .bar span{margin-left:7px}
+.frame .bar em{margin-left:auto;font-style:normal;color:#6f7579}
+.frame img{display:block;width:100%;height:auto}
+.desktop-frame{transform:rotate(.5deg)}
+.phone-wrap{display:flex;justify-content:center;padding:10px 0}
+.phone{position:relative;width:272px;max-width:100%;border-radius:34px;background:#0d0e10;border:1px solid #34383c;padding:9px;box-shadow:0 34px 70px -30px rgba(20,18,14,.65),0 2px 0 rgba(255,255,255,.18) inset;transform:rotate(1.2deg)}
+.phone::before{content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);width:74px;height:17px;border-radius:99px;background:#0d0e10;z-index:3}
+.phone img{display:block;width:100%;height:auto;border-radius:26px}
+.phone .cap{margin-top:8px;font:9px/1.5 var(--mono);color:var(--muted);text-align:center;letter-spacing:.04em}
+.shot-note{font:9.5px/1.6 var(--mono);color:var(--muted);margin-top:10px;text-align:center;letter-spacing:.02em}
+
+section{padding:88px 0;position:relative;scroll-margin-top:80px}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:end;margin-bottom:42px}
+.sec-head h2{margin-top:14px}
+.sec-head .side{font-size:14.5px;color:var(--muted);line-height:1.8;max-width:420px;justify-self:end}
+
+.why{border-bottom:1px solid var(--line)}
+.why-grid{display:grid;grid-template-columns:1fr .92fr;gap:52px;align-items:start}
+.why-copy p{font-size:16px;line-height:1.9;color:var(--ink2);margin-bottom:16px}
+.why-copy p:last-child{color:var(--ink);font-weight:500;margin-bottom:0}
+.map-card{background:var(--panel);border:1px solid #30353a;border-radius:14px;padding:20px 22px;color:var(--text);box-shadow:0 20px 50px -30px rgba(20,18,14,.5)}
+.map-title{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--pline);padding-bottom:11px;font:9.5px/1 var(--mono);letter-spacing:.08em;color:#8a9094}
+.map-title b{color:var(--text);font:600 13px/1 var(--sans);letter-spacing:0}
+.map-card ol{list-style:none;margin-top:6px}
+.map-card li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #292d31;font-size:12.5px;color:#c3c6c4}
+.map-card li span{font:9px/1 var(--mono);color:#6f7579}
+.map-card li em{font:9px/1 var(--mono);font-style:normal;color:var(--orange2)}
+.map-end{margin-top:12px;padding:9px 12px;border-radius:6px;background:rgba(255,90,54,.08);border:1px solid rgba(255,90,54,.2);font:10.5px/1.55 var(--mono);color:var(--orange2)}
+
+.flow{background:#0f1011;color:var(--text);border-bottom:1px solid #22262a;overflow:hidden}
+.flow::before{content:"";position:absolute;inset:auto -10% 0 -10%;height:420px;background:radial-gradient(closest-side,rgba(255,90,54,.07),transparent 70%);pointer-events:none}
+.flow .wrap{position:relative}
+.flow .kicker{color:var(--mint)}
+.flow .kicker::before{background:var(--mint)}
+.flow h2{color:var(--text)}
+.flow h2 em{color:var(--orange2)}
+.flow-head{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:end;margin-bottom:34px}
+.flow-head h2{margin-top:14px}
+.flow-head p{font-size:14.5px;line-height:1.8;color:#a5a8a6;max-width:440px;justify-self:end}
+.sim{border:1px solid #2d3135;border-radius:14px;background:#15171a;overflow:hidden;box-shadow:0 30px 70px -30px #000}
+.sim-bar{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #2d3135;background:#17191c;flex-wrap:wrap}
+.sim-title{font:10px/1 var(--mono);letter-spacing:.07em;color:#a5a8a6}
+.sim-title span{color:#6f7579;margin-left:7px}
+.sim-ctl{margin-left:auto;display:flex;align-items:center;gap:7px}
+.toggle{display:inline-flex;align-items:center;gap:7px;padding:5px 8px 5px 9px;border:1px solid #343a3f;border-radius:5px;background:transparent;font:10px/1 var(--mono);color:#a5a8a6;cursor:pointer}
+.toggle i{width:24px;height:12px;border-radius:99px;background:#343a3f;position:relative;transition:background .2s}
+.toggle i::after{content:"";position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:#8a9094;transition:transform .2s,background .2s}
+.toggle[aria-checked="true"]{color:var(--mint);border-color:rgba(127,227,196,.4)}
+.toggle[aria-checked="true"] i{background:rgba(127,227,196,.25)}
+.toggle[aria-checked="true"] i::after{transform:translateX(12px);background:var(--mint)}
+.sbtn{padding:5px 8px;border:1px solid #343a3f;border-radius:5px;background:transparent;font:10px/1 var(--mono);color:#a5a8a6;cursor:pointer}
+.sbtn:hover,.toggle:hover{border-color:#586066;color:#fff}
+.sim-body{display:grid;grid-template-columns:220px 1fr;min-height:430px}
+.steps{border-right:1px solid #2d3135;padding:10px;display:flex;flex-direction:column;gap:2px;max-height:600px;overflow:auto;scrollbar-width:thin;scrollbar-color:#3a4045 transparent}
+.step{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:7px;padding:8px 9px;border:1px solid transparent;border-radius:6px;background:transparent;text-align:left;cursor:pointer;color:#8d9296;transition:background .2s,border-color .2s,color .2s}
+.step .num{font:9px/1 var(--mono);color:#5f656a}
+.step .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step .who{font:8px/1 var(--mono);letter-spacing:.03em;padding:3px 4px;border:1px solid #343a3f;border-radius:3px;white-space:nowrap}
+.step.me .who{color:var(--orange2);border-color:rgba(255,90,54,.35)}
+.step.ai .who{color:var(--mint);border-color:rgba(127,227,196,.28)}
+.step.on{background:#1e2125;border-color:#41474c;color:#fff}
+.step.done{color:#b9bdbd}
+.step.done .num::after{content:"✓";color:var(--mint);margin-left:2px}
+.stage{position:relative;padding:15px 18px 13px;display:flex;flex-direction:column;gap:11px;min-width:0}
+.stage-top{display:flex;align-items:center;gap:10px;font:9px/1 var(--mono);letter-spacing:.03em;color:#7f8589;min-height:14px;flex-wrap:wrap}
+.stage-top .st-time{color:var(--orange2)}
+.stage-say{font:12.5px/1.45 var(--sans);color:#e9e6df}
+.stage-mode{margin-left:auto;font:9px/1 var(--mono);color:#7f8589}
+.stage-mode b{color:var(--orange2);font-weight:400}
+.sim.auto .stage-mode b{color:var(--mint)}
+.screen{flex:1;min-height:270px;display:flex;flex-direction:column;justify-content:center;gap:9px;position:relative}
+.note{border-top:1px solid #2d3135;padding-top:8px;display:flex;gap:8px;font:10px/1.6 var(--mono);color:#8a9094}
+.note b{color:var(--mint);font-weight:400;letter-spacing:.06em;flex:none}
+.progress{height:2px;background:#22262a}
+.progress i{display:block;height:100%;width:0;background:var(--orange);transition:width .4s}
+
+.scr{background:#101214;border:1px solid #262b2f;border-radius:9px;padding:13px 14px;display:flex;flex-direction:column;gap:9px;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.scr-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font:9px/1 var(--mono);letter-spacing:.07em;color:#7f8589}
+.scr-h b{font:600 11.5px/1.3 var(--sans);color:#e8e5de;letter-spacing:0}
+.scr-h em{font-style:normal;color:#5f656a}
+.srow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 9px;border:1px solid #262b2f;border-radius:6px;background:#15181b}
+.srow.on{border-color:#41474c;background:#1a1d21}
+.srow b{display:block;font-size:12px;font-weight:500;color:#dcd9d2}
+.srow small{display:block;font:9px/1.4 var(--mono);color:#7f8589;margin-top:2px}
+.tag{font:8.5px/1 var(--mono);letter-spacing:.03em;padding:4px 6px;border:1px solid #343a3f;border-radius:4px;color:#9aa0a3;white-space:nowrap}
+.tag.ok{color:var(--mint);border-color:rgba(127,227,196,.32);background:rgba(127,227,196,.05)}
+.tag.warn{color:var(--yellow);border-color:rgba(242,193,78,.32);background:rgba(242,193,78,.05)}
+.tag.me{color:var(--orange2);border-color:rgba(255,90,54,.32)}
+.bar-row{display:grid;grid-template-columns:86px 1fr 44px;gap:9px;align-items:center;font:9.5px/1 var(--mono);color:#8a9094}
+.bar-row .tr{height:5px;background:#23272b;border-radius:99px;overflow:hidden}
+.bar-row .tr i{display:block;height:100%;background:var(--mint);border-radius:99px;width:0;transition:width .7s ease}
+.bar-row.hot .tr i{background:var(--orange)}
+.bar-row b{font-weight:400;color:#c3c6c4;text-align:right}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font:9px/1 var(--mono);padding:5px 7px;border:1px solid #343a3f;border-radius:4px;color:#a5a8a6}
+.kv{display:grid;gap:0}
+.kv div{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:7px 2px;border-bottom:1px dashed #262b2f;font:10.5px/1.5 var(--mono)}
+.kv span{color:#6f7579}
+.kv b{font-weight:400;color:#d5d2cb}
+.chat{display:flex;flex-direction:column;gap:7px}
+.chat div{max-width:86%;padding:7px 10px;border-radius:9px;font-size:11.5px;line-height:1.55}
+.chat .ai{align-self:flex-start;background:#1d2125;border:1px solid #2d3338;color:#dcd9d2;border-bottom-left-radius:2px}
+.chat .me{align-self:flex-end;background:rgba(255,90,54,.14);border:1px solid rgba(255,90,54,.3);color:#f0d6cd;border-bottom-right-radius:2px}
+.tl{display:flex;flex-direction:column;gap:0}
+.tl div{display:grid;grid-template-columns:44px 1fr auto;gap:9px;align-items:center;padding:6px 0;border-left:1px solid #2d3338;padding-left:10px;position:relative;font-size:11px;color:#c3c6c4}
+.tl div::before{content:"";position:absolute;left:-3px;top:50%;width:5px;height:5px;border-radius:50%;background:#4a5157;transform:translateY(-50%)}
+.tl div.hot::before{background:var(--orange)}
+.tl div b{font:9px/1 var(--mono);color:#7f8589;font-weight:400}
+.tl div em{font:8.5px/1 var(--mono);font-style:normal;color:var(--orange2)}
+.doc{border:1px solid #2d3338;border-radius:7px;background:#171a1d;padding:12px 13px;position:relative}
+.doc h4{font:600 11.5px/1.4 var(--sans);color:#e8e5de;margin-bottom:6px}
+.doc p{font-size:10.5px;line-height:1.75;color:#a9adaa;margin-bottom:4px}
+.doc .stamp{position:absolute;right:10px;bottom:8px;font:8.5px/1 var(--mono);color:var(--mint);border:1px solid rgba(127,227,196,.3);border-radius:3px;padding:3px 5px;transform:rotate(-3deg)}
+.big{display:flex;gap:18px;align-items:center}
+.big .score{width:74px;height:74px;border-radius:50%;border:3px solid rgba(127,227,196,.5);display:grid;place-items:center;font:700 25px/1 var(--serif);color:var(--mint);flex:none}
+.big .score small{display:block;font:8px/1 var(--mono);color:#7f8589;margin-top:4px;letter-spacing:.06em}
+.big p{font-size:11px;line-height:1.7;color:#b9bdbd}
+.hint{font:9px/1.5 var(--mono);color:#6f7579}
+
+.decisions{background:var(--paper2);border-bottom:1px solid var(--line)}
+.dec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.dec-grid.four{grid-template-columns:repeat(2,1fr)}
+.dec{background:var(--paper2);padding:26px 24px 24px}
+.dec span{font:9px/1 var(--mono);letter-spacing:.1em;color:var(--orange-ink)}
+.dec h3{font-family:var(--serif);font-size:22px;margin:11px 0 8px;letter-spacing:-.01em}
+.dec p{font-size:13.5px;line-height:1.75;color:var(--muted)}
+.dec-note{margin-top:14px;font:9.5px/1.6 var(--mono);color:var(--muted)}
+
+.caps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 34px}
+.cap{border-top:1px solid var(--ink);padding-top:13px}
+.cap b{display:block;font:600 15px/1.4 var(--sans);margin-bottom:6px}
+.cap b span{font:9px/1 var(--mono);color:var(--orange-ink);margin-right:7px}
+.cap p{font-size:13px;line-height:1.75;color:var(--muted)}
+
+.safety{background:#0f1011;color:var(--text);border-bottom:1px solid #22262a}
+.safety .kicker{color:var(--orange2)}
+.safety .kicker::before{background:var(--orange2)}
+.safety h2 em{color:var(--mint)}
+.safe-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#262b2f;border:1px solid #262b2f;margin-top:8px}
+.safe{background:#141618;padding:24px 24px 22px}
+.safe b{display:block;font-size:14.5px;color:#e8e5de;margin-bottom:7px}
+.safe p{font-size:13px;line-height:1.8;color:#9aa0a3}
+.safe-note{margin-top:18px;font:9.5px/1.7 var(--mono);color:#6f7579}
+
+.fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.fit h3{font-family:var(--serif);font-size:24px;margin-bottom:14px}
+.fit ul{list-style:none}
+.fit li{position:relative;padding:9px 0 9px 24px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.7;color:var(--ink2)}
+.fit li::before{content:"→";position:absolute;left:0;top:9px;font:11px/1.7 var(--mono);color:var(--orange-ink)}
+.fit .no li::before{content:"×";color:var(--muted)}
+
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:52px;align-items:start}
+.faq-grid .side{font-size:14px;line-height:1.8;color:var(--muted)}
+details{border-bottom:1px solid var(--line);padding:15px 0}
+details summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:baseline;font-size:15px;font-weight:500}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";margin-left:auto;font:15px/1 var(--mono);color:var(--muted)}
+details[open] summary::after{content:"−"}
+details p{margin:10px 0 2px;font-size:14px;line-height:1.85;color:var(--muted);padding-left:0}
+
+.cta{padding:100px 0 110px;text-align:center;border-top:1px solid var(--line)}
+.cta h2{font-size:clamp(32px,4.6vw,56px)}
+.cta p{margin:18px auto 28px;font-size:15px;color:var(--muted);max-width:520px;line-height:1.8}
+.cta .hero-actions{justify-content:center;margin-top:0}
+.cta .fine{margin-top:24px;font:9.5px/1.7 var(--mono);color:var(--muted)}
+
+@media(max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:40px}
+  .hero{padding:52px 0 60px}
+  .hero-stats{margin-top:30px}
+  .sec-head,.flow-head{grid-template-columns:1fr;gap:16px}
+  .sec-head .side,.flow-head p{justify-self:start}
+  .why-grid{grid-template-columns:1fr;gap:32px}
+  .sim-body{grid-template-columns:1fr}
+  .steps{border-right:0;border-bottom:1px solid #2d3135;flex-direction:row;overflow-x:auto;max-height:none;padding:9px}
+  .step{flex:none;grid-template-columns:auto auto;gap:5px;padding:7px 9px}
+  .step .num{display:none}
+  .step .who{grid-column:2;justify-self:start}
+  .step .nm{grid-column:1;grid-row:1}
+  .stage{padding:14px;min-height:360px}
+  .screen{min-height:300px}
+  .dec-grid,.dec-grid.four,.caps-grid,.safe-grid,.fit-grid,.faq-grid{grid-template-columns:1fr}
+  .caps-grid{gap:20px}
+  .decs{gap:1px}
+  section{padding:60px 0}
+  .menu-btn{display:block}
+  .head-tag{display:none}
+  .site-head nav{display:none;position:absolute;top:66px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 28px;flex-wrap:wrap;gap:14px 22px}
+  .site-head nav a{font-size:14px}
+  .phone{width:238px}
+}
+@media(max-width:420px){
+  .wrap{padding:0 20px}
+  .hero-stats div{padding:12px 9px}
+  .hero-stats b{font-size:20px}
+  .brand span{display:none}
+  .hero-actions .btn{width:100%}
+  .dec{padding:22px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  .scr{animation:none}
+}
+
+
+:root{
+  --paper:#edf3f7;--paper2:#e3ecf2;--ink:#0a1a24;--ink2:#29414f;--muted:#597181;--line:#c6d7e3;
+  --panel:#0a141c;--panel2:#101d27;--pline:#1f303c;--text:#eef4f8;--dim:#95a9b6;
+  --orange:#0b6bcb;--orange2:#4a95de;--orange-deep:#0959a8;--orange-ink:#0a5aa9;--mint:#2fb8a0;--yellow:#f2b134;
+  --serif:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+body{background-image:linear-gradient(rgba(11,107,203,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(11,107,203,.05) 1px,transparent 1px);background-size:44px 44px;background-position:center top}
+h1,h2{font-family:var(--sans);font-weight:800;letter-spacing:-.038em}
+.hero{background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0))}
+.kicker{font-weight:700;letter-spacing:.2em}
+.kicker::before{width:9px;height:9px;background:var(--orange)}
+.btn{border-radius:3px;font:600 12.5px/1 var(--mono);letter-spacing:.03em;padding:13px 19px}
+.btn span{font-size:11px}
+.hero-stats b{font-family:var(--mono);font-weight:700;font-size:22px}
+.hero-stats div>span{letter-spacing:.1em}
+.site-head{background:rgba(237,243,247,.94)}
+.site-head nav a:hover{color:var(--orange)}
+.frame,.map-card,.sim{border-radius:5px}
+.scr{border-radius:4px}
+.dec,.safe{border-radius:0}
+.decisions{background:var(--paper2)}
+.dec span{letter-spacing:.14em}
+.flow{background:#07121a}
+.safety{background:#07121a}
+.sim{background:#0a141c;border-color:#1f303c}
+.sim-bar{background:#0e1a23;border-color:#1f303c}
+.steps{border-color:#1f303c}
+.scr{background:#08121a;border-color:#223541}
+.step.on{background:#0f202c;border-color:#2b4658}
+.srow{background:#0d1a23;border-color:#223541}
+.srow.on{background:#12232f;border-color:#2b4658}
+.doc{background:#0d1a23;border-color:#223541}
+.chat .ai{background:#0d1a23;border-color:#223541}
+.flow .kicker,.safety .kicker{color:var(--mint)}
+.flow .kicker::before,.safety .kicker::before{background:var(--mint)}
+.cta h2{font-family:var(--sans);font-weight:800}
+
+</style>
+
+<style id="qiuxl-embed">.site-head{display:none!important}</style>
+</head>
+<body>
+<header class="site-head" id="head">
+  <div class="wrap">
+    <a class="brand" href="https://qiuxl.com/projects.html">邱李香<span>PORTFOLIO</span></a>
+    <span class="head-tag">无人机飞行培训 · AI 动作评估</span>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">菜单</button>
+    <nav id="nav">
+      <a href="#why">为什么</a>
+      <a href="#flow">跑一遍</a>
+      <a href="#decisions">谁拍板</a>
+      <a href="#caps">能做什么</a>
+      <a href="#safety">边界</a>
+      <a href="#faq">问题</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="kicker">项目 01 / 05 · 职业教育</p>
+      <h1>每个学员的动作，<br><em>都有人替你看见。</em></h1>
+      <p class="lede">学员在模拟器上练，系统按考试评分表逐项打分，标出问题出在第几秒，再写一段教员口吻、能直接念给学员听的点评。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="https://qiulixiang803-web.github.io/uav-flight-ai-eval/Demo/" target="_blank" rel="noopener">打开在线 Demo <span>↗</span></a>
+        <a class="btn ghost" href="https://github.com/qiulixiang803-web/uav-flight-ai-eval" target="_blank" rel="noopener">GitHub <span>↗</span></a>
+      </div>
+      <div class="hero-stats"><div><b>3<span>个</span></b><span>训练场景</span></div><div><b>3<span>种</span></b><span>训练机型</span></div><div><b>4<span>个</span></b><span>考核科目</span></div><div><b>13<span>项</span></b><span>评分指标</span></div></div>
+      <p class="hero-note">截图取自这台机器上真实运行的 Demo，数字与状态均为演示数据。</p>
+    </div>
+    <div><div><div class="frame desktop-frame"><div class="bar"><i></i><i></i><i></i><span>真实 Demo</span><em>训练场 · 定点悬停 · 飞行平面图</em></div><img src="assets/img/uav.jpg" alt="训练场 · 定点悬停 · 飞行平面图"></div></div></div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="kicker">01 / 问题</p><h2>教员只有一双眼睛，<br>学员有十几台模拟器。</h2></div>
+      <p class="side">线下无人机培训里，最贵的不是设备，是教员的注意力。</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-copy rv"><p>学员在电脑模拟器上练，教员站在旁边逐架次口头点评。一名教员同时只能照看两台模拟器，不同教员的说法也不统一：同样的悬停，一个说「有点飘」，另一个说「还行」。</p><p>练习过程本身也没留下记录。学员下课只记得「今天被说了几次」，不知道自己是在第 34 秒修正过量，还是第 62 秒高度掉出了范围。</p><p>我把考试评分表拆成可量化的打分项：悬停看平均水平偏差、高度波动、机头漂移和修正频率；8 字和两条投送航线看航点完成度、轨迹偏差、投放点偏差和接地速度。每个问题事件都带时间点，报告里能回放到具体哪一秒。</p></div>
+      <div class="map-card rv">
+        <div class="map-title"><b>一个架次怎么走完</b><span>一条线跑完</span></div>
+        <ol><li><span>01</span><i style="font-style:normal">选场景、机型和科目</i><em>你</em></li><li><span>02</span><i style="font-style:normal">飞行，采轨迹和姿态</i><em>你</em></li><li><span>03</span><i style="font-style:normal">13 项指标逐项打分</i><em>AI</em></li><li><span>04</span><i style="font-style:normal">标出 10 类问题时间点</i><em>AI</em></li><li><span>05</span><i style="font-style:normal">生成可回放报告</i><em>AI</em></li><li><span>06</span><i style="font-style:normal">教员复核、改一句</i><em>你</em></li><li><span>07</span><i style="font-style:normal">导出 CSV、进看板</i><em>你</em></li></ol>
+        <div class="map-end">打分用规则引擎，结果能对上评分表；大模型只负责把结果写成教员的话。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="flow" id="flow">
+  <div class="wrap">
+    <div class="flow-head rv">
+      <div><p class="kicker">02 / 跑一遍</p><h2>先看它跑一遍。</h2></div>
+      <p>下面这条线可以直接点步骤跳转。蓝色是你，青绿是 AI。</p>
+    </div>
+    <div class="sim rv" id="sim">
+      <div class="sim-bar">
+        <span class="sim-title">无人机飞行培训 · AI 动作评估<span>交互演示</span></span>
+        <div class="sim-ctl">
+          <button class="toggle" id="autoBtn" type="button" role="switch" aria-checked="false"><span>自动通过</span><i></i></button>
+          <button class="sbtn" id="ppBtn" type="button">暂停</button>
+          <button class="sbtn" id="rpBtn" type="button">重播</button>
+        </div>
+      </div>
+      <div class="sim-body">
+        <div class="steps" id="steps"></div>
+        <div class="stage">
+          <div class="stage-top"><span class="st-time" id="stageTime">00:00</span><span class="stage-say" id="stageSay"></span><span class="stage-mode" id="stageMode"></span></div>
+          <div class="screen" id="screen"></div>
+          <div class="note" id="note"></div>
+        </div>
+      </div>
+      <div class="progress"><i id="progress"></i></div>
+    </div>
+  </div>
+  <script type="application/json" id="simData">[{"n": "场景就绪", "who": "ai", "time": "00:00", "say": "三个场景、三种机型、四个科目已经装好，等学员选。", "note": "网页打开即用，不用装客户端。", "screen": {"title": "多旋翼模拟飞行 · AI 动作评估", "sub": "训练场", "blocks": [{"t": "rows", "items": [{"t": "训练场", "m": "平地，练定点悬停和水平 8 字", "tag": "已就绪", "tone": "ok", "on": true}, {"t": "城市配送", "m": "楼宇之间走航线，楼顶投送", "tag": "已就绪", "tone": "ok"}, {"t": "山区林地投送", "m": "起伏地形和树木，山坡投放点", "tag": "已就绪", "tone": "ok"}]}, {"t": "hint", "text": "3 个场景 × 3 种机型 × 4 个科目，组合起来练"}]}}, {"n": "选机型和科目", "who": "me", "time": "00:12", "say": "你只要选今天练什么，评分项由科目自动带出。", "note": "入门训练机最大倾角 30°，自重 0.45 公斤。", "screen": {"title": "选择科目", "sub": "入门训练机 · 训练场", "blocks": [{"t": "rows", "items": [{"t": "定点悬停", "m": "飞到光圈，稳住 15 秒", "tag": "选中", "tone": "me", "on": true}, {"t": "水平 8 字", "m": "沿黄线飞完 16 个航点", "tag": "150 秒"}, {"t": "楼顶航线投送", "m": "城市配送场景", "tag": "未开放"}]}, {"t": "tags", "items": ["加风扰", "切换视角", "键盘或手柄"]}]}}, {"n": "开始飞", "who": "me", "time": "00:26", "say": "用富斯手柄或键盘，画面就是学员看到的样子。", "note": "没有手柄也能用键盘，插上 USB 拨一下摇杆就能识别。", "screen": {"title": "飞行中", "sub": "训练场 · 定点悬停", "blocks": [{"t": "kv", "items": [{"k": "高度", "v": "0.8 m"}, {"k": "水平速度", "v": "0.3 m/s"}, {"k": "油门", "v": "52%"}, {"k": "机头朝向", "v": "12°"}, {"k": "风", "v": "无"}]}, {"t": "tags", "items": ["富斯 FS-SM600 已识别", "键盘可用", "飞行平面图在左下角"]}]}}, {"n": "记录轨迹", "who": "ai", "time": "00:48", "say": "每一帧的位置、姿态和打杆都被记下来，不靠人盯。", "note": "采样 30 次/秒，问题发生的那一秒也能回放。", "screen": {"title": "本架次数据", "sub": "实时采集", "blocks": [{"t": "bars", "items": [{"l": "轨迹点", "v": 100, "t": "1,842"}, {"l": "采样率", "v": 100, "t": "30/s"}, {"l": "丢帧", "v": 0, "t": "0"}]}, {"t": "hint", "text": "下来以后，任何一秒都能拖回去看"}]}}, {"n": "13 项评分", "who": "ai", "time": "01:20", "say": "按考试评分表逐项打分，规则算的，能对上表。", "note": "分数可解释：每一项都能指到一条规则。", "screen": {"title": "评分结果", "sub": "定点悬停 · 13 项", "blocks": [{"t": "bars", "items": [{"l": "平均水平偏差", "v": 82, "t": "82"}, {"l": "高度波动", "v": 76, "t": "76"}, {"l": "机头漂移", "v": 64, "t": "64", "hot": true}, {"l": "修正频率", "v": 71, "t": "71", "hot": true}, {"l": "航点完成度", "v": 90, "t": "90"}]}, {"t": "hint", "text": "橙色是这一架次里掉分的两项"}]}}, {"n": "标出问题时间点", "who": "ai", "time": "01:34", "say": "10 类问题事件，每个都带时间点。", "note": "不是一句「还需多练」，而是第几秒、什么问题。", "screen": {"title": "问题事件", "sub": "10 类 · 按时间", "blocks": [{"t": "tl", "items": [{"time": "00:18", "t": "高度掉出 ±0.5m", "tag": "轻微"}, {"time": "00:34", "t": "连续修正过量", "tag": "主要", "tone": "hot"}, {"time": "01:02", "t": "航点偏离 1.8m", "tag": "主要", "tone": "hot"}, {"time": "01:21", "t": "接地速度偏快", "tag": "轻微"}]}]}}, {"n": "写点评", "who": "ai", "time": "01:52", "say": "大模型只把结果写成教员的话，不参与打分。", "note": "提示词里固定了口吻：先肯定，再点问题，最后给一个能练的动作。", "screen": {"title": "教员点评（初稿）", "sub": "待复核", "blocks": [{"t": "doc", "h": "定点悬停 · 本架次点评", "lines": ["定点悬停整体稳定，前 40 秒高度控制不错。", "00:34 出现连续修正，说明打杆幅度偏大，建议下次先把杆量压到一半。", "01:02 航点偏离 1.8m，转弯时提前量不够，可以单独练 3 组入弯。"], "stamp": "待复核"}]}}, {"n": "复核、导出", "who": "me", "time": "02:10", "say": "教员看一眼，改一句，导出 CSV，进班级看板。", "note": "AI 写的是初稿，签字的是教员。", "screen": {"title": "本架次报告", "sub": "训练场 · 入门训练机", "blocks": [{"t": "rows", "items": [{"t": "报告已生成", "m": "含 13 项指标和 4 个问题时间点", "tag": "待复核", "tone": "warn", "on": true}, {"t": "CSV 导出", "m": "一名学员一个文件，可汇总", "tag": "可用", "tone": "ok"}, {"t": "班级看板", "m": "教员看全班，学员看自己", "tag": "已同步", "tone": "ok"}]}, {"t": "hint", "text": "没配模型 Key 时，点评退回本地规则，整条流程照样跑完"}]}}]</script>
+</section>
+
+<section class="decisions" id="decisions">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="kicker">03 / 你</p><h2>三个地方，<br>只能人来定。</h2></div>
+      <p class="side">AI 可以跑腿、可以写初稿，但标准和责任在教员这边。</p>
+    </div>
+    <div class="dec-grid rv "><div class="dec"><span>01</span><h3>用哪个科目考</h3><p>同一名学员，练悬停和练航线的问题不一样。今天考什么，决定报告里出现哪些指标。</p></div><div class="dec"><span>02</span><h3>这条点评能不能发</h3><p>AI 写的是初稿。教员要确认说法对不对、语气会不会打击人，再发给学员。</p></div><div class="dec"><span>03</span><h3>评分标准改不改</h3><p>阈值和权重都在配置里。机构有自己的评分表，可以逐项对着改。</p></div></div>
+    <p class="dec-note">不配置大模型 Key 也能完整演示，此时点评由本地规则生成。</p>
+  </div>
+</section>
+
+<section class="caps" id="caps">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="kicker">04 / 能做什么</p><h2>一条练习线，<br>从起飞到报告。</h2></div>
+      <p class="side">不是再做一个飞行游戏，是把「练完之后的点评」变成可回看的记录。</p>
+    </div>
+    <div class="caps-grid rv"><div class="cap"><b><span>01</span>3 个场景，3 种机型</b><p>训练场、城市配送、山区林地；入门训练机、航拍机、轻型物流机，手感各不相同。</p></div><div class="cap"><b><span>02</span>4 个考核科目</b><p>定点悬停、水平 8 字、楼顶航线投送、林地航线投送，每个科目对应一组评分项。</p></div><div class="cap"><b><span>03</span>13 项指标，10 类事件</b><p>平均水平偏差、高度波动、机头漂移、航点完成度……每项都能指到评分表。</p></div><div class="cap"><b><span>04</span>报告能回放到秒</b><p>问题不是一句「还需多练」，而是 00:34 连续修正过量，点一下就能回看。</p></div><div class="cap"><b><span>05</span>班级看板与 CSV</b><p>教员看全班进度，学员看自己的记录；一名学员一个 CSV，方便机构留档。</p></div><div class="cap"><b><span>06</span>无 Key 也能跑</b><p>没配模型时点评退回本地规则；配了 Key 才多一段更自然的教员口吻。</p></div></div>
+  </div>
+</section>
+
+<section class="safety" id="safety">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="kicker">05 / 边界</p><h2>能自动，<br>但不替人下结论。</h2></div>
+      <p class="side">评分、建议、认证，是三件不同的事。这个产品只做前两件里的辅助。</p>
+    </div>
+    <div class="safe-grid rv"><div class="safe"><b>打分不交给大模型</b><p>指标和问题检测全部由规则引擎计算，可复现、能和评分表逐项对应。大模型只负责组织语言。</p></div><div class="safe"><b>演示数据不是真实机构</b><p>仓库里的试点数据、评测结果和 ROI 都是示例值，用来说明文档怎么写，不代表真实项目成绩。</p></div><div class="safe"><b>练习辅助，不是考试认证</b><p>它帮教员看见更多架次，不替代真机训练，也不构成任何官方考核或执照认证。</p></div><div class="safe"><b>原始数据留在本地</b><p>Demo 在本机跑，模型 Key 只放服务端环境变量，不进浏览器。</p></div></div>
+    <p class="safe-note">上线前如果要接真实机构，评分表、隐私告知和学员数据授权需要单独确认。</p>
+  </div>
+</section>
+
+<section class="fit" id="fit">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="kicker">06 / 适合谁</p><h2>谁用得上，<br>谁用不上。</h2></div>
+      <p class="side">如果教员本来就一对一手把手带，这套东西的价值会小很多。</p>
+    </div>
+    <div class="fit-grid rv">
+      <div><h3>适合</h3><ul><li>线下无人机培训机构，一名教员带多名学员</li><li>想把不同教员的点评标准拉齐</li><li>需要给学员留下可回看的练习记录</li><li>有自己的评分表，愿意逐项配置</li></ul></div>
+      <div class="no"><h3>不适合</h3><ul><li>需要官方执照考试或认证的场景</li><li>真机飞行评估，而不是模拟器</li><li>只带一两个学员、全程手把手的小班</li><li>希望 AI 直接给学员下结论的机构</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="faq-grid">
+      <div class="rv"><p class="kicker">07 / 问题</p><h2 style="margin-top:14px">你可能想问。</h2><p class="side" style="margin-top:14px">关于评分、数据和依赖，最常见的五个问题。</p></div>
+      <div class="rv"><details><summary>一定要买富斯手柄吗？</summary><p>不一定。键盘也能完整飞完所有科目，手柄只是手感更接近真机。插上 USB 后拨一下摇杆，页面会自己识别。</p></details><details><summary>没有大模型 Key 能用吗？</summary><p>能。打分和问题检测不依赖大模型；没配 Key 时点评由本地规则生成，整条流程照样跑完。</p></details><details><summary>评分标准能改成机构自己的吗？</summary><p>可以。指标、阈值和权重都在配置里，按机构现有的考试评分表逐项对。</p></details><details><summary>报告能导出吗？</summary><p>能。每名学员一个 CSV，包含各项指标和问题时间点，方便机构留档或进自己的系统。</p></details><details><summary>学员的飞行数据会上传吗？</summary><p>Demo 在本机运行，模型 Key 只在服务端环境变量里。接真实机构时需要单独确认数据存放位置和授权。</p></details></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>自己点一遍，<br>比看介绍快。</h2>
+    <p>下面这个链接是真实运行的 Demo，不是录屏。数据都是演示数据，随便点。</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="https://qiulixiang803-web.github.io/uav-flight-ai-eval/Demo/" target="_blank" rel="noopener">打开在线 Demo <span>↗</span></a>
+      <a class="btn ghost" href="https://qiuxl.com/projects.html">回到精选项目 <span>←</span></a>
+    </div>
+    <p class="fine">演示数据均为示例；真机训练与官方考核请以机构和主管部门要求为准。</p>
+  </div>
+</section>
+</main>
+
+<footer style="border-top:1px solid var(--line);padding:22px 0">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font:10px/1.6 var(--mono);color:var(--muted)">
+    <span>© 2026 邱李香 · 无人机飞行培训 · AI 动作评估</span>
+    <a href="https://github.com/qiulixiang803-web/uav-flight-ai-eval" target="_blank" rel="noopener">看源码 ↗</a>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.getElementById('sim');
+  if (!root) return;
+  var steps = JSON.parse(document.getElementById('simData').textContent || '[]');
+  var stepsBox = document.getElementById('steps');
+  var stageSay = document.getElementById('stageSay');
+  var stageTime = document.getElementById('stageTime');
+  var stageMode = document.getElementById('stageMode');
+  var screen = document.getElementById('screen');
+  var noteBox = document.getElementById('note');
+  var progress = document.getElementById('progress');
+  var ppBtn = document.getElementById('ppBtn');
+  var rpBtn = document.getElementById('rpBtn');
+  var autoBtn = document.getElementById('autoBtn');
+  var i = 0, timer = null, playing = false, auto = false, started = false;
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+  function tagOf(t, tone) {
+    return '<span class="tag ' + (tone || '') + '">' + t + '</span>';
+  }
+  function block(b) {
+    if (b.t === 'rows') {
+      return b.items.map(function (r) {
+        return '<div class="srow' + (r.on ? ' on' : '') + '"><div><b>' + r.t + '</b><small>' + (r.m || '') + '</small></div>' + (r.tag ? tagOf(r.tag, r.tone) : '') + '</div>';
+      }).join('');
+    }
+    if (b.t === 'bars') {
+      return b.items.map(function (r) {
+        return '<div class="bar-row' + (r.hot ? ' hot' : '') + '"><span>' + r.l + '</span><span class="tr"><i data-v="' + r.v + '"></i></span><b>' + (r.t || '') + '</b></div>';
+      }).join('');
+    }
+    if (b.t === 'tags') {
+      return '<div class="tags">' + b.items.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>';
+    }
+    if (b.t === 'kv') {
+      return '<div class="kv">' + b.items.map(function (r) { return '<div><span>' + r.k + '</span><b>' + r.v + '</b></div>'; }).join('') + '</div>';
+    }
+    if (b.t === 'chat') {
+      return '<div class="chat">' + b.items.map(function (r) { return '<div class="' + r.who + '">' + r.t + '</div>'; }).join('') + '</div>';
+    }
+    if (b.t === 'tl') {
+      return '<div class="tl">' + b.items.map(function (r) { return '<div class="' + (r.tone || '') + '"><b>' + r.time + '</b><span>' + r.t + '</span>' + (r.tag ? '<em>' + r.tag + '</em>' : '') + '</div>'; }).join('') + '</div>';
+    }
+    if (b.t === 'doc') {
+      return '<div class="doc"><h4>' + b.h + '</h4>' + b.lines.map(function (p) { return '<p>' + p + '</p>'; }).join('') + (b.stamp ? '<span class="stamp">' + b.stamp + '</span>' : '') + '</div>';
+    }
+    if (b.t === 'big') {
+      return '<div class="big"><div class="score">' + b.score + '<small>' + (b.label || '') + '</small></div><p>' + b.p + '</p></div>';
+    }
+    if (b.t === 'hint') {
+      return '<div class="hint">' + b.text + '</div>';
+    }
+    return '';
+  }
+  function render() {
+    var s = steps[i];
+    if (!s) return;
+    stepsBox.querySelectorAll('.step').forEach(function (n, k) {
+      n.className = 'step ' + s.who + (k === i ? ' on' : '') + (k < i ? ' done' : '');
+      n.setAttribute('aria-current', k === i ? 'true' : 'false');
+      if (k === i) { if (stepsBox.scrollWidth > stepsBox.clientWidth + 4) stepsBox.scrollLeft = n.offsetLeft - 16; else if (stepsBox.scrollHeight > stepsBox.clientHeight + 4) stepsBox.scrollTop = n.offsetTop - stepsBox.clientHeight / 2 + 16; }
+    });
+    stageTime.textContent = s.time || String(i + 1).padStart(2, '0');
+    stageSay.textContent = s.say;
+    var actor = (auto && s.who === 'me') ? 'ai' : s.who;
+    stageMode.innerHTML = '当前 <b>' + (actor === 'me' ? '你' : 'AI') + '</b>';
+    root.classList.toggle('auto', auto);
+    var sc = s.screen;
+    screen.innerHTML = '<div class="scr"><div class="scr-h"><b>' + sc.title + '</b><em>' + (sc.sub || '') + '</em></div>' + sc.blocks.map(block).join('') + '</div>';
+    requestAnimationFrame(function () {
+      screen.querySelectorAll('.bar-row i').forEach(function (b) { b.style.width = b.getAttribute('data-v') + '%'; });
+    });
+    noteBox.innerHTML = '<b>说明</b><span>' + (s.note || '') + '</span>';
+    progress.style.width = Math.round(((i + 1) / steps.length) * 100) + '%';
+    ppBtn.textContent = playing ? '暂停' : '继续';
+  }
+  function next() { i = (i + 1) % steps.length; render(); }
+  function start() {
+    if (playing) return;
+    playing = true;
+    timer = setInterval(next, auto ? 2600 : 4200);
+    render();
+  }
+  function stop() {
+    playing = false;
+    if (timer) clearInterval(timer);
+    timer = null;
+    ppBtn.textContent = '继续';
+  }
+  stepsBox.innerHTML = steps.map(function (s, k) {
+    return '<button class="step" type="button" data-i="' + k + '"><span class="num">' + String(k + 1).padStart(2, '0') + '</span><span class="nm">' + s.n + '</span><span class="who">' + (s.who === 'me' ? '你' : 'AI') + '</span></button>';
+  }).join('');
+  stepsBox.addEventListener('click', function (e) {
+    var b = e.target.closest('.step');
+    if (!b) return;
+    i = +b.getAttribute('data-i');
+    render();
+  });
+  ppBtn.addEventListener('click', function () { playing ? stop() : start(); });
+  rpBtn.addEventListener('click', function () { i = 0; render(); if (!playing) start(); });
+  autoBtn.addEventListener('click', function () {
+    auto = !auto;
+    autoBtn.setAttribute('aria-checked', auto ? 'true' : 'false');
+    autoBtn.querySelector('span').textContent = auto ? '自动通过（开）' : '自动通过';
+    if (playing) { stop(); start(); }
+    render();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop();
+  });
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  render();
+  if (reduced) { i = steps.length - 1; render(); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      if (en.isIntersecting && !started) { started = true; start(); }
+      else if (!en.isIntersecting && playing) stop();
+    });
+  }, { threshold: 0.25 });
+  io.observe(root);
+  window.addEventListener('beforeunload', stop);
+})();
+(function () {
+  var head = document.getElementById('head');
+  var btn = document.getElementById('menuBtn');
+  if (btn) btn.addEventListener('click', function () {
+    head.classList.toggle('open');
+    btn.setAttribute('aria-expanded', head.classList.contains('open') ? 'true' : 'false');
+  });
+  document.querySelectorAll('#nav a').forEach(function (a) {
+    a.addEventListener('click', function () { head.classList.remove('open'); });
+  });
+})();
+
+</script>
+</body>
+</html>

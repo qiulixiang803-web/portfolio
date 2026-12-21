@@ -1,0 +1,134 @@
+/* ─────────────────────────────────────────────────────────────
+   项目详情 · 把原「在线看流程」页面直接嵌进项目详情里
+   顶部导航栏跟随每个项目自己的纸色、文字色和强调色
+   ───────────────────────────────────────────────────────────── */
+html.flow-loading,
+html.flow-loading body { background: var(--flow-load-paper, #f3efe6) !important; overflow: hidden; }
+html.flow-loading[data-flow="cutflow"] { --flow-load-paper: #f3efe6; }
+html.flow-loading[data-flow="uav"] { --flow-load-paper: #edf3f7; }
+html.flow-loading[data-flow="kaka"] { --flow-load-paper: #fff7f1; }
+html.flow-loading[data-flow="titaijing"] { --flow-load-paper: #f2f5ef; }
+html.flow-loading[data-flow="litigation"] { --flow-load-paper: #f4f2ec; }
+html.flow-loading .project-detail { visibility: hidden; }
+
+body.flow-body { background: var(--flow-paper, #f3efe6) !important; overflow: hidden !important; }
+
+main.module-page.flow-mode {
+  --flow-paper: #f3efe6;
+  --flow-ink: #161513;
+  --flow-accent: #ff5a36;
+  --flow-nav-tint: rgba(243, 239, 230, 0.92);
+  --flow-nav-rule: rgba(22, 21, 19, 0.2);
+  --flow-hover: rgba(255, 90, 54, 0.08);
+  --project-mist: var(--flow-paper);
+  --nav-ink: var(--flow-ink);
+  --nav-tint: var(--flow-nav-tint);
+  --nav-rule: var(--flow-nav-rule);
+  --nav-menu: var(--flow-paper);
+  background: var(--flow-paper) !important;
+  color: var(--flow-ink);
+  height: 100dvh;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+
+/* 每个项目自己的配色，和下方流程页完全一致 */
+main.module-page.flow-mode.flow-cutflow {
+  --flow-paper: #f3efe6;
+  --flow-ink: #161513;
+  --flow-accent: #ff5a36;
+  --flow-nav-tint: rgba(243, 239, 230, 0.92);
+  --flow-nav-rule: rgba(22, 21, 19, 0.2);
+  --flow-hover: rgba(255, 90, 54, 0.08);
+}
+main.module-page.flow-mode.flow-uav {
+  --flow-paper: #edf3f7;
+  --flow-ink: #0a1a24;
+  --flow-accent: #0b6bcb;
+  --flow-nav-tint: rgba(237, 243, 247, 0.94);
+  --flow-nav-rule: rgba(10, 26, 36, 0.22);
+  --flow-hover: rgba(11, 107, 203, 0.09);
+}
+main.module-page.flow-mode.flow-kaka {
+  --flow-paper: #fff7f1;
+  --flow-ink: #402a24;
+  --flow-accent: #e85d43;
+  --flow-nav-tint: rgba(255, 247, 241, 0.94);
+  --flow-nav-rule: rgba(64, 42, 36, 0.2);
+  --flow-hover: rgba(232, 93, 67, 0.09);
+}
+main.module-page.flow-mode.flow-titaijing {
+  --flow-paper: #f2f5ef;
+  --flow-ink: #1e2e27;
+  --flow-accent: #3c6754;
+  --flow-nav-tint: rgba(242, 245, 239, 0.94);
+  --flow-nav-rule: rgba(30, 46, 39, 0.22);
+  --flow-hover: rgba(60, 103, 84, 0.09);
+}
+main.module-page.flow-mode.flow-litigation {
+  --flow-paper: #f4f2ec;
+  --flow-ink: #14171c;
+  --flow-accent: #72242d;
+  --flow-nav-tint: rgba(244, 242, 236, 0.94);
+  --flow-nav-rule: rgba(20, 23, 28, 0.22);
+  --flow-hover: rgba(114, 36, 45, 0.09);
+}
+
+main.module-page.flow-mode > header,
+main.module-page.flow-mode > header :is(.brand, .brand svg, .brand span, nav a, nav a.active, nav a:hover, .menu, .contactBtn) {
+  color: var(--flow-ink) !important;
+}
+main.module-page.flow-mode > header:before {
+  background: var(--flow-nav-tint) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  backdrop-filter: blur(18px) saturate(1.08);
+}
+main.module-page.flow-mode > header .brand span {
+  border-color: var(--flow-nav-rule);
+}
+main.module-page.flow-mode > header nav a:hover,
+main.module-page.flow-mode > header nav a.active:hover {
+  color: var(--flow-accent) !important;
+}
+main.module-page.flow-mode > header nav a.active:after {
+  background: var(--flow-accent) !important;
+}
+main.module-page.flow-mode > header .contactBtn {
+  border-color: var(--flow-nav-rule);
+}
+main.module-page.flow-mode > header .contactBtn:hover {
+  color: var(--flow-accent) !important;
+  background: var(--flow-hover) !important;
+  border-color: var(--flow-accent);
+  filter: none;
+}
+
+main.module-page.flow-mode .archive-flow {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: calc(100dvh - var(--flow-head-h, 78px));
+  background: var(--flow-paper) !important;
+  overflow: hidden;
+  position: relative;
+}
+.flow-shell {
+  width: 100%;
+  height: 100%;
+  background: var(--flow-paper, #f3efe6);
+}
+.flow-shell iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--flow-paper, #f3efe6);
+  color-scheme: light;
+}
+@media (max-width: 680px) {
+  main.module-page.flow-mode > header .navwrap nav.opened {
+    background: var(--flow-paper);
+    border-bottom-color: var(--flow-nav-rule);
+  }
+}
