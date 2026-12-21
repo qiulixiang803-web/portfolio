@@ -7,10 +7,6 @@ const FLOW_PAGES = {
     src: './flow-pages/05-cutflow.html',
     title: '剪流 CUTFLOW · 本地视频剪辑工作流',
   },
-  uav: {
-    src: './flow-pages/01-uav.html',
-    title: '无人机飞行培训 · AI 动作评估',
-  },
   titaijing: {
     src: './flow-pages/03-titaijing.html',
     title: '体态镜 · AI 体态评估',
