@@ -7,10 +7,6 @@ const FLOW_PAGES = {
     src: './flow-pages/05-cutflow.html',
     title: '剪流 CUTFLOW · 本地视频剪辑工作流',
   },
-  titaijing: {
-    src: './flow-pages/03-titaijing.html',
-    title: '体态镜 · AI 体态评估',
-  },
   litigation: {
     src: './flow-pages/04-litigation.html',
     title: '证目 · 律所诉讼证据与策略工作台',
