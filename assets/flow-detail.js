@@ -3,6 +3,10 @@
    不再单独放「在线看流程」按钮，点项目详情就能看完整内容。
    ───────────────────────────────────────────────────────────── */
 const FLOW_PAGES = {
+  shangxin: {
+    src: './flow-pages/06-shangxin.html',
+    title: '上新工坊 · 电商上新素材本地生成',
+  },
   cutflow: {
     src: './flow-pages/05-cutflow.html',
     title: '剪流 CUTFLOW · 本地视频剪辑工作流',
@@ -28,8 +32,13 @@ const FLOW_PAGES = {
 function applyFlow(main, flow, cfg, id) {
   main.classList.add('flow-mode', `flow-${id}`);
   document.body.classList.add('flow-body');
+  const backHref = `./projects.html?v=bc9781ea-b30&selected=${encodeURIComponent(id)}`;
   flow.innerHTML = `
     <div class="flow-shell">
+      <div class="flow-bar">
+        <a class="flow-back" href="${backHref}">← 返回精选项目</a>
+        <span class="flow-bar-title">${cfg.title}</span>
+      </div>
       <iframe
         src="${cfg.src}"
         title="${cfg.title}"
