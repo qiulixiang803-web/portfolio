@@ -56,10 +56,12 @@
       "title": "咔卡 Kaka · 饮食手帐",
       "subtitle": "拍一张、贴一页，只记录不评判的饮食手帐。",
       "category": "AI 产品 / 生活记录",
-      "image": "./media/portfolio-kaka.jpg",
+      "image": "./media/portfolio-kaka-3.jpg",
       "githubUrl": "https://github.com/qiulixiang803-web/kaka",
       "body": "面向不想被热量数字评判的人，把每餐拍成贴纸，贴进自己的饮食手帐。\n\n用户拍一张照片，系统识别食物并生成贴纸，可以自由排版、导出分享卡，也可以和搭子聊两句、在小队里互相见证。\n\n产品重点是“只记录事实，不计算数值，不评判”，把记录从打卡压力变成一件愿意每天做的小事。\n\n我的工作包括产品定位、核心流程、页面结构、提示词和可交互原型；识别和对话都保留了无 Key 也能演示的本地兜底。",
-      "frame": "phone"
+      "frame": "phone",
+      "demoUrl": "https://kaka-teal-kappa.vercel.app/",
+      "demoLabel": "在线体验"
     },
     {
       "id": "titaijing",

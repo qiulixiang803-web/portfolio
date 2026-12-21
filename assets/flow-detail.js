@@ -15,10 +15,6 @@ const FLOW_PAGES = {
     src: './flow-pages/01-uav.html',
     title: '无人机飞行培训 · AI 动作评估',
   },
-  kaka: {
-    src: './flow-pages/02-kaka.html',
-    title: '咔卡 Kaka · 饮食手帐',
-  },
   titaijing: {
     src: './flow-pages/03-titaijing.html',
     title: '体态镜 · AI 体态评估',
